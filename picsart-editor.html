@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>Picsart Editor</title>
+  <style>
+    body { margin:0; font-family:sans-serif; }
+    #editor-container { width:100%; height:100vh; }
+  </style>
+  <script src="https://cdn.picsart.io/sdk/v1/picsart-sdk.js"></script>
+</head>
+<body>
+  <div id="editor-container"></div>
+  <script>
+    const PicsartInstance = new PicsartSDK({
+      apiKey: "paat-k8Lj7t5F7qg1YjeS0JNSKaBiAFZ",
+      container: "#editor-container"
+    });
+    PicsartInstance.provideLabels({ nextButton: 'حفظ', cancelButton: 'إلغاء' });
+    PicsartInstance.onOpen(() => {
+      PicsartInstance.provideTemplates({ data: [] });
+      PicsartInstance.provideShapes({ data: [] });
+      PicsartInstance.provideTexts({ data: [] });
+      PicsartInstance.provideFonts({ data: [] });
+    });
+    PicsartInstance.open({
+      title: 'New Post',
+      imageURL: 'https://cdn131.picsart.com/365322278040201.jpg',
+      selectedTool: 'templates',
+      exportFormats: ['print/pdf'],
+      exportSettings: {
+        'print/pdf': { pageInfo:true,colorBars:true,emptyMargin:true,registrationMark:true,cropMark:true,tintBar:true }
+      },
+      exportType: 'blob',
+      hideCancelBtn: false,
+      quality: 90,
+      theme: 'light',
+      templatesFilters: { subtype:'buffer', dimension:'1920x1080', class:'buffer' },
+      onExport: (result) => {
+        if(result.blob){
+          const url = URL.createObjectURL(result.blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = "exported.pdf";
+          a.click();
+          URL.revokeObjectURL(url);
+        }
+      },
+      onError: (msg) => console.error('خطأ:', msg)
+    });
+  </script>
+</body>
+</html>
